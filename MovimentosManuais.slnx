@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MovimentosManuais.Application/MovimentosManuais.Application.csproj" />
+    <Project Path="src/MovimentosManuais.CrossCutting/MovimentosManuais.CrossCutting.csproj" />
+    <Project Path="src/MovimentosManuais.Domain/MovimentosManuais.Domain.csproj" />
+    <Project Path="src/MovimentosManuais.Infrastructure/MovimentosManuais.Infrastructure.csproj" />
+    <Project Path="src/MovimentosManuais.Web/MovimentosManuais.Web.csproj" />
+  </Folder>
+</Solution>

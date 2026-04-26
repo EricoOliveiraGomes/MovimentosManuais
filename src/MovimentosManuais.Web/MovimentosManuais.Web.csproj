@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MovimentosManuais.CrossCutting\MovimentosManuais.CrossCutting.csproj" />
+    <ProjectReference Include="..\MovimentosManuais.Domain\MovimentosManuais.Domain.csproj" />
+    <ProjectReference Include="..\MovimentosManuais.Application\MovimentosManuais.Application.csproj" />
+    <ProjectReference Include="..\MovimentosManuais.Infrastructure\MovimentosManuais.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

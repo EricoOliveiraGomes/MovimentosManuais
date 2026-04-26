@@ -1,0 +1,195 @@
+@model ManualMovementPageViewModel
+@{    
+    ViewData["Title"] = "Movimentos Manuais";
+    var successMessage = TempData["SuccessMessage"] as string;
+}
+
+<section
+    class="movement-shell"
+    data-movimentos-page
+    data-editing-enabled="@Model.EditingEnabled.ToString().ToLowerInvariant()"
+    data-period-filter="@Model.IsPeriodFilterApplied.ToString().ToLowerInvariant()"
+    data-clear-url="@Url.Action("Index", "MovimentosManuais")"
+    data-cosif-endpoint="@Url.Action("Cosifs", "MovimentosManuais")">    
+
+    <div class="hero-panel">
+        <div>            
+            <h1>Movimentos Manuais</h1>            
+        </div>        
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="status-banner status-banner-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="status-banner status-banner-error"></div>
+
+    <div class="content-panels">
+        <section class="panel-card">
+            <div class="panel-header">
+                <div>                    
+                    <h2>Movimento</h2>
+                </div>                
+            </div>
+
+            <form asp-action="Include" method="post" id="movement-entry-form" novalidate>
+                @Html.AntiForgeryToken()
+
+                <fieldset id="movement-fieldset" disabled="@(!Model.EditingEnabled)">
+                    <div class="movement-form-grid">
+                        <div class="field-row field-row-two">
+                            <div class="field-group">
+                                <label asp-for="Input.Month"></label>
+                                <input
+                                    asp-for="Input.Month"
+                                    id="month-input"
+                                    type="text"
+                                    inputmode="numeric"
+                                    maxlength="2"
+                                    class="form-control"
+                                    autocomplete="off" />
+                                <span asp-validation-for="Input.Month" class="field-validation"></span>
+                            </div>
+
+                            <div class="field-group">
+                                <label asp-for="Input.Year"></label>
+                                <input
+                                    asp-for="Input.Year"
+                                    id="year-input"
+                                    type="text"
+                                    inputmode="numeric"
+                                    maxlength="4"
+                                    class="form-control"
+                                    autocomplete="off" />
+                                <span asp-validation-for="Input.Year" class="field-validation"></span>
+                            </div>
+                        </div>
+
+                        <div class="field-row field-row-two">
+                            <div class="field-group">
+                                <label asp-for="Input.ProductCode"></label>
+                                <select asp-for="Input.ProductCode" id="product-select" class="form-select">
+                                    <option value="">Selecione um produto</option>
+                                    @foreach (var product in Model.Products)
+                                    {
+                                        <option value="@product.Code">@product.DisplayText</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Input.ProductCode" class="field-validation"></span>
+                            </div>
+
+                            <div class="field-group">
+                                <label asp-for="Input.CosifCode"></label>
+                                <select
+                                    asp-for="Input.CosifCode"
+                                    id="cosif-select"
+                                    class="form-select"
+                                    data-selected-value="@Model.Input.CosifCode">
+                                    <option value="">Selecione um Cosif</option>
+                                    @foreach (var cosif in Model.Cosifs)
+                                    {
+                                        <option value="@cosif.CosifCode">@cosif.DisplayText</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Input.CosifCode" class="field-validation"></span>
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label asp-for="Input.Value"></label>
+                                <input
+                                    asp-for="Input.Value"
+                                    id="value-input"
+                                    type="text"
+                                    inputmode="decimal"
+                                    data-val-number="Informe um valor numérico válido."
+                                    class="form-control"
+                                    autocomplete="off"
+                                    pattern="[0-9.,]*" />
+                                <span asp-validation-for="Input.Value" class="field-validation"></span>
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label asp-for="Input.Description"></label>
+                                <textarea
+                                    asp-for="Input.Description"
+                                    id="description-input"
+                                    rows="3"
+                                    maxlength="50"
+                                    class="form-control"></textarea>
+                                <span asp-validation-for="Input.Description" class="field-validation"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="actions-row">
+                    <button type="button" id="clear-button" class="action-button action-secondary">Limpar</button>
+                    <button type="button" id="new-button" class="action-button action-tertiary">Novo</button>
+                    <button type="submit" id="include-button" class="action-button action-primary" disabled="@(!Model.EditingEnabled)">Incluir</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-header panel-header-inline">
+                <div>                    
+                    <h2>Lista</h2>
+                </div>                
+            </div>
+
+            <div class="table-shell">
+                <table class="movement-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th>Ano</th>
+                            <th>Código do Produto</th>
+                            <th>Descrição do Produto</th>
+                            <th>NR Lançamento</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Movements.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    @(Model.IsPeriodFilterApplied
+                                        ? "Nenhum movimento manual encontrado para o período selecionado."
+                                        : "Nenhum movimento manual cadastrado até o momento.")
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var movement in Model.Movements)
+                            {
+                                <tr>
+                                    <td>@movement.Month.ToString("00")</td>
+                                    <td>@movement.Year</td>
+                                    <td>@movement.ProductCode</td>
+                                    <td>@movement.ProductDescription</td>
+                                    <td>@movement.LaunchNumber</td>
+                                    <td>@movement.Description</td>                                    
+                                    <td class="value-cell">@movement.Value.ToString("C2")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
